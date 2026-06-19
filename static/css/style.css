@@ -1,0 +1,422 @@
+/* ===== Base ===== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1a2332;
+  background: linear-gradient(160deg, #eef2f7 0%, #e8eef6 45%, #dfe8f3 100%);
+}
+
+h1,
+h2 {
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.25rem;
+  color: #2c3d52;
+}
+
+a {
+  color: #1f5fbf;
+}
+
+/* ===== Shared layout ===== */
+.page-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.container {
+  width: 100%;
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 4vw, 2rem) clamp(1rem, 4vw, 1.5rem);
+}
+
+/* ===== Cards ===== */
+.card {
+  margin-top: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid rgba(26, 35, 50, 0.08);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 4px 24px rgba(26, 35, 50, 0.06);
+}
+
+/* ===== Exam page shell ===== */
+.exam-page .exam-header {
+  margin-bottom: 0.25rem;
+}
+
+.exam-page .exam-title {
+  font-size: clamp(1.5rem, 4vw, 1.75rem);
+  color: #152232;
+}
+
+.exam-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(26, 35, 50, 0.06);
+}
+
+.exam-meta p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+#timer {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #1f5fbf;
+}
+
+#network-status {
+  font-size: 0.875rem;
+  color: #5a6b7d;
+}
+
+.exam-card .exam-intro {
+  margin: 0 0 1rem;
+  color: #3d4d63;
+}
+
+/* ===== Forms (exam + shared) ===== */
+label,
+.field {
+  display: block;
+  margin-bottom: 0.875rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #3d4d63;
+  margin-bottom: 0.35rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+  display: block;
+  width: 100%;
+  margin-top: 0;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(26, 35, 50, 0.12);
+  border-radius: 10px;
+  background: #fafbfc;
+  font: inherit;
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:focus {
+  outline: none;
+  border-color: #1f6feb;
+  box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.2);
+  background: #fff;
+}
+
+/* ===== Buttons ===== */
+.btn,
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  border: 0;
+  border-radius: 10px;
+  background: #1f6feb;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+
+.btn:hover,
+button:hover,
+.button:hover {
+  background: #1858c7;
+  box-shadow: 0 4px 14px rgba(31, 111, 235, 0.35);
+}
+
+.btn:active,
+button:active,
+.button:active {
+  transform: translateY(1px);
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.btn-primary {
+  background: #1f6feb;
+}
+
+.btn-disabled {
+  pointer-events: none;
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-disabled:hover {
+  background: #1f6feb;
+  box-shadow: none;
+}
+
+/* ===== Auth (login) ===== */
+.auth-page {
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.auth-layout {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.auth-card {
+  padding: clamp(1.5rem, 4vw, 2rem);
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(26, 35, 50, 0.08);
+  box-shadow: 0 12px 40px rgba(26, 35, 50, 0.1);
+}
+
+.auth-brand {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #1f6feb;
+}
+
+.auth-title {
+  font-size: 1.5rem;
+  color: #152232;
+}
+
+.auth-subtitle {
+  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  color: #5a6b7d;
+}
+
+.auth-form .field:last-of-type {
+  margin-bottom: 0;
+}
+
+/* ===== Instructions ===== */
+.instructions-page {
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.instructions-layout {
+  width: 100%;
+  max-width: 36rem;
+}
+
+.instructions-card {
+  padding: clamp(1.5rem, 4vw, 2rem);
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid rgba(26, 35, 50, 0.08);
+  box-shadow: 0 12px 40px rgba(26, 35, 50, 0.1);
+}
+
+.instructions-heading {
+  font-size: clamp(1.35rem, 3vw, 1.6rem);
+  color: #152232;
+}
+
+.instructions-lead {
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+  color: #5a6b7d;
+}
+
+.instructions-list {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+  color: #2c3d52;
+}
+
+.instructions-list li {
+  margin-bottom: 0.5rem;
+}
+
+.instructions-list li:last-child {
+  margin-bottom: 0;
+}
+
+.agree-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0 0 0.25rem;
+  padding: 0.75rem 0.85rem;
+  border-radius: 10px;
+  background: rgba(31, 111, 235, 0.06);
+  border: 1px solid rgba(31, 111, 235, 0.12);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.agree-row input {
+  margin-top: 0.2rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  flex-shrink: 0;
+  accent-color: #1f6feb;
+}
+
+/* ===== Utility ===== */
+.alert {
+  margin: 0.75rem 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: #fdeef0;
+  border: 1px solid #f0b8c0;
+  color: #8a1f2e;
+}
+
+.subtle {
+  color: #5a6b7d;
+}
+
+.hint {
+  margin-top: 0.75rem;
+  color: #5a6b7d;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .exam-meta {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+}
+/* ===== RESPONSIVE EXAM UI ===== */
+
+.exam-page .container {
+  max-width: 100%;
+  padding: 2vw 4vw;
+}
+
+.full-exam {
+  max-width: 1100px;
+  margin: auto;
+  padding: 2vw;
+}
+
+/* 📌 Question text */
+#question-box h3 {
+  font-size: clamp(20px, 2vw, 26px);
+  margin-bottom: 10px;
+}
+
+#question-box p {
+  font-size: clamp(16px, 1.5vw, 20px);
+}
+
+/* 📌 Options */
+#question-box label {
+  display: block;
+  margin: 12px 0;
+  font-size: clamp(15px, 1.4vw, 18px);
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#question-box label:hover {
+  background: #f1f5ff;
+}
+
+/* 📌 Radio spacing */
+#question-box input[type="radio"] {
+  margin-right: 10px;
+  transform: scale(1.2);
+}
+
+/* 📌 Answer count */
+#question-box p:last-child {
+  font-size: clamp(14px, 1.2vw, 16px);
+  margin-top: 15px;
+  color: #555;
+}
+
+/* 📌 Buttons */
+.nav-buttons {
+  margin-top: 25px;
+}
+
+.nav-buttons button {
+  padding: 10px 18px;
+  font-size: clamp(14px, 1.2vw, 16px);
+}
+
+.submit-btn {
+  margin-top: 25px;
+  width: 100%;
+  padding: 14px;
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+
+/* 📌 Top bar */
+.exam-meta {
+  font-size: clamp(14px, 1.2vw, 16px);
+}
+#cam {
+  transform: scaleX(-1);
+}
+/* 📱 Mobile optimization */
+@media (max-width: 600px) {
+  .full-exam {
+    padding: 15px;
+  }
+
+  #question-box label {
+    font-size: 16px;
+  }
+
+  .submit-btn {
+    font-size: 16px;
+  }
+}

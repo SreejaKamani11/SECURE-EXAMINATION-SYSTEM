@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exam Instructions — Secure Exam</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body class="page-shell instructions-page">
+    <main class="instructions-layout">
+      <section class="instructions-card" aria-labelledby="instructions-title">
+        <h1 id="instructions-title" class="instructions-heading">Exam Instructions</h1>
+        <p class="instructions-lead">Please read carefully before starting. These rules are enforced during the exam.</p>
+
+        <ul class="instructions-list">
+          <li>Do not switch tabs or minimize the exam window.</li>
+          <li>Do not change network or use unauthorized connections.</li>
+          <li>Fullscreen is required; leaving fullscreen may count as a violation.</li>
+          <li>📍 You must be physically present in the lab (location will be verified).</li>
+          <li>Repeated violations can lead to automatic submission of your exam.</li>
+        </ul>
+
+        <label class="agree-row">
+          <input type="checkbox" id="agree-rules" />
+          <span>I agree to follow the rules</span>
+        </label>
+
+        <a class="btn btn-primary btn-block btn-disabled" id="start-exam-btn" href="{{ url_for('exam') }}" aria-disabled="true">Start Exam</a>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var cb = document.getElementById("agree-rules");
+        var btn = document.getElementById("start-exam-btn");
+        function sync() {
+          var ok = cb.checked;
+          if (ok) {
+            btn.classList.remove("btn-disabled");
+            btn.setAttribute("aria-disabled", "false");
+            btn.removeAttribute("tabindex");
+          } else {
+            btn.classList.add("btn-disabled");
+            btn.setAttribute("aria-disabled", "true");
+            btn.setAttribute("tabindex", "-1");
+          }
+        }
+        cb.addEventListener("change", sync);
+        btn.addEventListener("click", function (e) {
+          if (!cb.checked) e.preventDefault();
+        });
+        sync();
+      })();
+    </script>
+  </body>
+</html>

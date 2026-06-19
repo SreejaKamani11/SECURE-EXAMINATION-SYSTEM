@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exam Snapshot</title>
+    <link rel="stylesheet" href="../static/css/style.css" />
+    <style>
+      .snapshot-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .snapshot-meta {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .snapshot-meta p {
+        margin: 0;
+      }
+      .snapshot-webcam {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        width: 220px;
+        height: 140px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        border: 1px solid rgba(26, 35, 50, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f5fbf;
+        font-weight: 600;
+      }
+      .question-card {
+        position: relative;
+        overflow: hidden;
+      }
+      .option-row {
+        display: block;
+        margin: 14px 0;
+        padding: 12px 14px;
+        border-radius: 10px;
+        background: #f8fbff;
+        border: 1px solid rgba(31, 95, 191, 0.12);
+      }
+      .nav-row {
+        display: flex;
+        gap: 12px;
+        margin-top: 18px;
+      }
+    </style>
+  </head>
+  <body class="page-shell exam-page">
+    <main class="snapshot-shell">
+      <header class="exam-header">
+        <h1 class="exam-title">Exam</h1>
+      </header>
+      <div class="exam-meta snapshot-meta">
+        <p><strong>Time remaining:</strong> 04:32</p>
+        <p><strong>Warnings:</strong> 1/3</p>
+        <p><strong>Location:</strong> Verified</p>
+        <p><strong>Network:</strong> Stable</p>
+      </div>
+      <section class="card question-card">
+        <div class="snapshot-webcam">Camera Preview</div>
+        <p class="exam-intro">This is your exam.</p>
+        <div id="question-box">
+          <h3>Question 2 of 10</h3>
+          <p>Which browser API is used to detect whether the candidate has switched to another tab?</p>
+          <label class="option-row"><input type="radio" /> Fetch API</label>
+          <label class="option-row"><input type="radio" checked /> Page Visibility API</label>
+          <label class="option-row"><input type="radio" /> Web Speech API</label>
+          <label class="option-row"><input type="radio" /> Payment Request API</label>
+          <p>Answered: 2/10</p>
+        </div>
+        <div class="nav-row">
+          <button type="button">Previous</button>
+          <button type="button">Next</button>
+        </div>
+        <button type="button" class="btn btn-primary btn-block">Submit</button>
+      </section>
+    </main>
+  </body>
+</html>

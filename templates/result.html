@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Result - Secure Exam Monitoring System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Result</h1>
+      <p class="subtle">Logged in as <strong>{{ email }}</strong></p>
+
+      <section class="card">
+        <p>Result page placeholder.</p>
+        <a class="button" href="{{ url_for('exam') }}">Back to Exam</a>
+      </section>
+    </main>
+  </body>
+</html>

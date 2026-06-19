@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Secure Exam</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="page-shell exam-page">
+
+<main class="container exam-main">
+    <header class="exam-header">
+        <h1 class="exam-title">Exam</h1>
+    </header>
+
+    <div class="exam-meta">
+        <p id="timer"><strong>Time remaining:</strong> 05:00</p>
+        <p id="warning-count">Warnings: 0/3</p>
+        <p id="location-status">📍 Checking location...</p>
+        <p id="network-status"></p>
+    </div>
+    <video id="cam" autoplay muted width="250" style="position:fixed;top:10px;right:10px;border-radius:10px;"></video>
+    <section class="card exam-card">
+        <p class="exam-intro">This is your exam.</p>
+
+        <div id="quiz-container">
+            <div id="question-box"></div>
+        
+            <div style="margin-top:15px;">
+                <button type="button" onclick="prevQuestion()">Previous</button>
+                <button type="button" onclick="nextQuestion()">Next</button>
+            </div>
+        
+            <br>
+            <button type="button" id="submitBtn">Submit</button>
+        </div>
+    </section>
+
+</main>
+<script defer src="https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js"></script>
+<script>
+
+
+    // ================== VARIABLES ==================
+    let time = 300;
+    let isSubmitting = false;
+    
+    // violations
+    let violationCount = 0;
+    const violationLimit = 3;
+    let lastViolationTime = 0;
+    const GAP_MS = 2000;
+    
+    // network (IP)
+    let originalIp = null;
+    let lastIp = null;
+    const NETWORK_GRACE_MS = 10000;
+    let networkGraceUntil = 0;
+    
+    // offline
+    let isOffline = false;
+    let offlineCountdown = null;
+    let remainingTime = 10;
+    
+    // ================== BANNER ==================
+    function showBanner(msg, persistent = false) {
+        let banner = document.getElementById("warningBanner");
+    
+        if (!banner) {
+            banner = document.createElement("div");
+            banner.id = "warningBanner";
+            Object.assign(banner.style, {
+                position: "fixed",
+                top: "0",
+                left: "0",
+                right: "0",
+                background: "red",
+                color: "white",
+                padding: "12px",
+                textAlign: "center",
+                fontWeight: "bold",
+                zIndex: "9999"
+            });
+            document.body.appendChild(banner);
+        }
+    
+        banner.innerText = msg;
+        banner.style.display = "block";
+    
+        if (!persistent) {
+            setTimeout(() => banner.style.display = "none", 3000);
+        }
+    }
+    
+    // ================== FORCE SUBMIT ==================
+    function forceSubmit(type = "manual"){
+    if (isSubmitting) return;
+    isSubmitting = true;
+
+    if (type === "auto") {
+        alert("❌ Exam auto-submitted due to violations");
+    } else {
+        alert("✅ Exam submitted successfully");
+    }
+
+    window.location.href = "/submit_exam";
+}
+    // ================== TIMER ==================
+    setInterval(() => {
+        if (isSubmitting) return;
+    
+        let m = Math.floor(time / 60);
+        let s = time % 60;
+    
+        document.getElementById("timer").innerText =
+            `Time remaining: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    
+        time--;
+    
+        if(time < 0){
+            showBanner("⏳ Time Up!");
+            forceSubmit();
+        }
+    }, 1000);
+    
+    // ================== BLOCK COPY ==================
+   // Disable keyboard shortcuts
+document.addEventListener("keydown", function (e) {
+
+// Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+A
+if (e.ctrlKey && (
+    e.key === 'c' || 
+    e.key === 'v' || 
+    e.key === 'x' || 
+    e.key === 'a'
+)) {
+    e.preventDefault();
+    alert("⚠️ Copy/Paste is disabled during the exam");
+}
+
+});
+
+// Disable right-click
+document.addEventListener("contextmenu", function (e) {
+e.preventDefault();
+alert("⚠️ Right click is disabled");
+});
+
+// Disable text selection (strong mode)
+document.addEventListener("selectstart", function (e) {
+e.preventDefault();
+});
+    // ================== VIOLATION ==================
+    function registerViolation(reason){
+        if (isSubmitting) return;
+    
+        let now = Date.now();
+        if (now - lastViolationTime < GAP_MS) return;
+    
+        lastViolationTime = now;
+        violationCount++;
+        document.getElementById("warning-count").innerText =
+    `Warnings: ${violationCount}/${violationLimit}`;
+    
+        showBanner(`Warning ${violationCount}/${violationLimit}: ${reason}`);
+    
+        if (violationCount >= violationLimit) {
+            setTimeout(() => forceSubmit("auto"), 500);
+        }
+        
+    }
+    
+    // ================== TAB SWITCH ==================
+    let tabLock = false;
+    let tabStartTime = null;
+    
+    setInterval(() => {
+        if (isSubmitting) return;
+    
+        if (document.hidden) {
+            if (!tabStartTime) {
+                tabStartTime = Date.now();
+                registerViolation("Tab switch");
+            }
+    
+            let t = Date.now() - tabStartTime;
+    
+            if (t > 5000 && !tabLock) {
+                registerViolation("Stayed outside tab");
+                tabLock = true;
+                setTimeout(() => tabLock = false, 4000);
+            }
+    
+        } else {
+            tabStartTime = null;
+        }
+    
+    }, 2000);
+    
+    // ================== SPLIT SCREEN ==================
+    let splitLock = false;
+    
+    setInterval(() => {
+        if (isSubmitting) return;
+    
+        if (window.innerWidth < window.screen.width * 0.8 && !splitLock) {
+            registerViolation("Split screen");
+            splitLock = true;
+            setTimeout(() => splitLock = false, 4000);
+        }
+    
+    }, 2000);
+    
+    // ================== FULLSCREEN ==================
+    function enterFullscreen() {
+        document.documentElement.requestFullscreen().catch(()=>{});
+    }
+    
+    document.addEventListener("fullscreenchange", () => {
+        if (!document.fullscreenElement) {
+            registerViolation("Fullscreen exit");
+            enterFullscreen();
+        }
+    });
+    
+    // ================== IP MONITOR ==================
+    async function fetchIP(){
+        try{
+            let r = await fetch("https://api.ipify.org?format=json");
+            let d = await r.json();
+            return d.ip;
+        } catch {
+            return null;
+        }
+    }
+    let switchedAway = false;
+    
+    async function checkIpChange(){
+    if (isSubmitting) return;
+
+    let ip = await fetchIP();
+    if (!ip) return;
+
+    if (originalIp === null) {
+        originalIp = ip;
+        lastIp = ip;
+        return;
+    }
+
+    // 🔴 switched away
+    if (ip !== originalIp) {
+        switchedAway = true;
+
+        let now = Date.now();
+        if (now > networkGraceUntil) {
+            networkGraceUntil = now + NETWORK_GRACE_MS;
+            registerViolation("Network changed");
+        }
+    }
+
+    // 🟢 back to original (REAL check)
+    if (ip === originalIp && switchedAway) {
+        showBanner("Back to original network");
+        switchedAway = false;
+    }
+
+    lastIp = ip;
+}
+    
+    setInterval(checkIpChange, 10000);
+    
+    // ================== OFFLINE ==================
+    function startOffline() {
+        if (isSubmitting || isOffline) return;
+    
+        isOffline = true;
+        remainingTime = 25
+    
+        showBanner(`⚠️ Internet disconnected (${remainingTime}s)`, true);
+    
+        offlineCountdown = setInterval(() => {
+            remainingTime--;
+            showBanner(`⚠️ Internet disconnected (${remainingTime}s)`, true);
+    
+            if (remainingTime <= 0) {
+                clearInterval(offlineCountdown);
+                registerViolation("Offline too long");
+                showBanner("❌ Auto submitting...", true);
+                setTimeout(forceSubmit, 1000);
+            }
+        }, 1000);
+    }
+    
+    function stopOffline() {
+        if (!isOffline) return;
+    
+        clearInterval(offlineCountdown);
+        isOffline = false;
+    
+        showBanner("✅ Internet restored");
+    }
+    
+    // ================== OFFLINE DETECTION (FINAL) ==================
+    let failCount = 0;
+    
+    setInterval(async () => {
+    
+        if (isSubmitting) return;
+    
+        let offlineDetected = false;
+    
+        if (!navigator.onLine) {
+            offlineDetected = true;
+        } else {
+            try {
+                await fetch("https://api.ipify.org?format=json", { cache: "no-store" });
+            } catch {
+                offlineDetected = true;
+            }
+        }
+    
+        if (offlineDetected) {
+            failCount++;
+            if (failCount >= 2 && !isOffline) startOffline();
+        } else {
+            failCount = 0;
+            if (isOffline) stopOffline();
+        }
+    
+    }, 1500);
+    
+    // ================== START ==================
+    function getDistanceMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000; // meters
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a =
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI/180) *
+        Math.cos(lat2 * Math.PI/180) *
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}  
+    window.onload = async () => {
+
+// 🔥 Load face model
+await faceapi.nets.tinyFaceDetector.loadFromUri(
+'https://justadudewhohacks.github.io/face-api.js/models'
+);
+
+// 🔥 Fullscreen
+enterFullscreen();
+
+// 🔥 Camera start
+navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+.then(stream => {
+    const video = document.getElementById("cam");
+    video.srcObject = stream;
+
+    video.onloadedmetadata = () => {
+    video.play(); // ✅ ensure video starts
+    startFaceDetection();
+};
+})
+.catch(() => {
+    alert("❌ Camera access is required for this exam");
+    window.location.href = "/";
+});
+// 🔥 LOCATION CHECK BEFORE START
+navigator.geolocation.getCurrentPosition(
+    (pos) => {
+
+        let dist = getDistanceMeters(
+            LAB_LOCATION.lat,
+            LAB_LOCATION.lon,
+            pos.coords.latitude,
+            pos.coords.longitude
+        );
+
+        if (dist > MAX_DISTANCE) {
+            alert("❌ You must be in lab to start exam");
+            setTimeout(() => {
+                window.location.href = "/";
+            }, 1000);
+        }
+
+    },
+    () => {
+        alert("❌ Location access required");
+        window.location.href = "/";
+    },
+    {
+        enableHighAccuracy: true
+    }
+);
+
+// 🔥 Load first question
+loadQuestion();
+};
+
+async function startFaceDetection() {
+    const video = document.getElementById("cam");
+
+    let noFaceStart = null; // ✅ moved outside
+
+    setInterval(async () => {
+
+        if (isSubmitting) return;
+
+        const detections = await faceapi.detectAllFaces(
+            video,
+            new faceapi.TinyFaceDetectorOptions()
+        );
+
+        // ❌ No face
+        if (detections.length === 0) {
+
+            if (!noFaceStart) noFaceStart = Date.now();
+
+            if (Date.now() - noFaceStart > 5000) {
+                registerViolation("No face detected");
+                noFaceStart = null;
+            }
+
+            return; // ✅ prevent crash
+        }
+
+        noFaceStart = null;
+
+        // ❌ Multiple faces
+        if (detections.length > 1) {
+            registerViolation("Multiple people detected");
+            return;
+        }
+
+        // 🔍 Looking away
+        
+
+    }, 4000);
+}
+    // 🔥 BLOCK BEFORE START
+   
+
+
+    // ================== PHYSICAL LOCATION (GPS) ==================
+
+    const LAB_LOCATION = {
+    lat: 17.3919735,
+    lon: 78.3194368
+};                                                       
+
+const MAX_DISTANCE = 100;// meters (lab radius)
+
+// 📏 distance in meters
+
+let locationLock = false;
+// 🔁 Check location
+
+function checkPhysicalLocation() {
+
+if (!navigator.geolocation) {
+    registerViolation("Location not supported");
+    return;
+}
+
+navigator.geolocation.getCurrentPosition(
+    (pos) => {
+
+        let lat = pos.coords.latitude;
+        let lon = pos.coords.longitude;
+
+        let dist = getDistanceMeters(
+            LAB_LOCATION.lat,
+            LAB_LOCATION.lon,
+            lat,
+            lon
+        );
+
+        console.log("Distance from lab:", dist);
+
+        // ✅ MOVE HERE
+        if (dist <= MAX_DISTANCE) {
+            document.getElementById("location-status").innerText = "📍 Inside Lab ✅";
+        } else {
+            document.getElementById("location-status").innerText = "📍 Outside Lab ❌";
+        }
+
+        if (dist > MAX_DISTANCE && pos.coords.accuracy < 300 && !locationLock) {
+            registerViolation("Outside lab area");
+            showBanner("⚠️ You are not in the lab", true);
+
+            locationLock = true;
+            setTimeout(() => locationLock = false, 10000);
+        }
+
+    },
+    () => {
+        registerViolation("Location access denied");
+    },
+    {
+        enableHighAccuracy: true
+    }
+);
+}
+
+
+// ⏱ Run every 5 sec
+setInterval(checkPhysicalLocation, 7000);
+
+document.getElementById("submitBtn").addEventListener("click", () => {
+    saveAnswer();
+    forceSubmit();
+});
+    // ================== QUIZ SYSTEM ==================
+
+const questions = [
+{ q: "What is output of console.log(2 + '2')?", options: ["4", "22", "NaN", "Error"] },
+{ q: "What will this print?\nif (5 > 3 > 1)", options: ["Yes", "No"] },
+{ q: "Output of loop with setTimeout?", options: ["0 1 2", "3 3 3", "0 0 0"] },
+{ q: "Binary search complexity?", options: ["O(n)", "O(log n)", "O(1)"] },
+{ q: "FIFO structure?", options: ["Stack", "Queue", "Tree"] },
+{ q: "typeof null?", options: ["null", "object", "undefined"] },
+{ q: "Error in if(a = 5)?", options: ["Syntax", "Assignment mistake"] },
+{ q: "Reverse of hello?", options: ["olleh", "hello"] },
+{ q: "Largest in [4,7,1,9]?", options: ["7", "9", "4"] },
+{ q: "Not primitive?", options: ["Number", "Object", "Boolean"] }
+];
+
+let currentQ = 0;
+let answers = new Array(questions.length);
+
+function loadQuestion() {
+    let q = questions[currentQ];
+
+    let html = `<h3>Question ${currentQ + 1}/${questions.length}</h3>`;
+    html += `<p>${q.q}</p>`;
+    
+    q.options.forEach((opt, i) => {
+        html += `
+        <label>
+            <input type="radio" name="q" value="${i}"
+            ${answers[currentQ] == i ? "checked" : ""}>
+            ${opt}
+        </label><br>`;
+    });
+    let answered = answers.filter(a => a !== undefined).length;
+    html += `<p>Answered: ${answered}/${questions.length}</p>`;
+    document.getElementById("question-box").innerHTML = html;
+}
+
+function saveAnswer() {
+    let selected = document.querySelector('input[name="q"]:checked');
+    if (selected) {
+        answers[currentQ] = selected.value;
+    }
+}
+
+function nextQuestion() {
+    saveAnswer();
+    if (currentQ < questions.length - 1) {
+        currentQ++;
+        loadQuestion();
+    }
+}
+
+function prevQuestion() {
+    saveAnswer();
+    if (currentQ > 0) {
+        currentQ--;
+        loadQuestion();
+    }
+}
+    
+    </script>
+</body>
+</html>

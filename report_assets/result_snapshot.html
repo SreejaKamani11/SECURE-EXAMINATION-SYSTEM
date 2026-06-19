@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Result Snapshot</title>
+    <link rel="stylesheet" href="../static/css/style.css" />
+    <style>
+      .result-shell {
+        max-width: 760px;
+      }
+      .result-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 1rem;
+      }
+      .stat-box {
+        padding: 16px;
+        border-radius: 12px;
+        background: #f8fbff;
+        border: 1px solid rgba(31, 95, 191, 0.12);
+      }
+      .stat-box strong {
+        display: block;
+        font-size: 1.25rem;
+        color: #1f5fbf;
+      }
+    </style>
+  </head>
+  <body class="page-shell">
+    <main class="container result-shell">
+      <h1>Exam Result</h1>
+      <p class="subtle">Logged in as <strong>john@gmail.com</strong></p>
+      <section class="card">
+        <p>Your exam was submitted successfully. The system stored responses and monitoring events for review.</p>
+        <div class="result-summary">
+          <div class="stat-box"><strong>8/10</strong> Score</div>
+          <div class="stat-box"><strong>1</strong> Warning</div>
+          <div class="stat-box"><strong>300 s</strong> Duration</div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
